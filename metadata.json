@@ -1,0 +1,6 @@
+{
+  "name": "Prehistoric Beasts Tap: Eco-Genesis",
+  "description": "Alp Coin Ecosystem — 3D prehistoric, endangered, and celestial beast sanctuary tapper and conservation ecosystem in Uzbek.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
