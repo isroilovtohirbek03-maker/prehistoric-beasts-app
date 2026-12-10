@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { X, Leaf, MapPin, Lock } from 'lucide-react';
 import {
   BIOMES,
@@ -8,7 +8,7 @@ import {
 } from '../data/gameData';
 import { BeastDefinition } from '../types/game';
 import { isBeastReferralUnlocked, isBeastSequenceUnlocked } from '../utils/gameCalculations';
-import { getBeastArtUrl } from '../utils/beastArtGenerator';
+import { getBeastArtUrl, useBeastPortrait } from '../utils/beastArtGenerator';
 import { GoldCoinIcon } from './GoldCoinIcon';
 
 interface BeastDetailModalProps {
@@ -28,7 +28,13 @@ export const BeastDetailModal: React.FC<BeastDetailModalProps> = ({
   referralCount,
   onUpgradeBeast,
 }) => {
-  const artUrl = useMemo(() => (beast ? getBeastArtUrl(beast) : ''), [beast]);
+  const [imgError, setImgError] = useState(false);
+  const portraitUrl = useBeastPortrait(beast, Boolean(beast));
+  const fallbackArtUrl = useMemo(() => (beast ? getBeastArtUrl(beast) : ''), [beast]);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [beast?.id, portraitUrl]);
 
   if (!beast) return null;
 
@@ -38,8 +44,9 @@ export const BeastDetailModal: React.FC<BeastDetailModalProps> = ({
   const nextIncome = getBeastIncomeAtLevel(beast, level + 1);
   const seq = isBeastSequenceUnlocked(beast, cardLevels);
   const refOk = isBeastReferralUnlocked(beast, referralCount);
-  const canUpgrade = seq.unlocked && refOk && coins >= cost;
+  const canUpgrade = (seq.unlocked || level >= 1) && refOk && coins >= cost;
   const biomeMeta = BIOMES.find((b) => b.id === beast.biome);
+  const displaySrc = imgError ? fallbackArtUrl : portraitUrl || fallbackArtUrl;
 
   return (
     <div
@@ -51,11 +58,12 @@ export const BeastDetailModal: React.FC<BeastDetailModalProps> = ({
         className="w-full max-w-md obsidian-card-active rounded-t-3xl sm:rounded-3xl overflow-hidden flex flex-col max-h-[88vh]"
       >
         <div className="relative h-52 w-full">
-          {artUrl && (
+          {displaySrc && (
             <img
-              src={artUrl}
+              src={displaySrc}
               alt={beast.name}
               referrerPolicy="no-referrer"
+              onError={() => setImgError(true)}
               className="w-full h-full object-cover"
             />
           )}
@@ -78,7 +86,6 @@ export const BeastDetailModal: React.FC<BeastDetailModalProps> = ({
         </div>
 
         <div className="p-4 space-y-3.5 overflow-y-auto">
-          {/* Habitat & Biome Info */}
           <div className="flex items-center justify-between text-xs text-[#C9C1B4] pb-2.5 border-b border-[#D4AF37]/15">
             <div className="flex items-center gap-1.5">
               <MapPin className="w-4 h-4 text-[#D4AF37]" />
@@ -87,7 +94,6 @@ export const BeastDetailModal: React.FC<BeastDetailModalProps> = ({
             <span className="font-mono-num text-[#FCE38A]">Daraja: {level}</span>
           </div>
 
-          {/* Uzbek Wildlife Conservation Eco-Fact */}
           <div className="rounded-2xl bg-[#090B0E] border border-emerald-500/25 p-3.5 space-y-1.5">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
               <Leaf className="w-4 h-4" />
@@ -97,28 +103,26 @@ export const BeastDetailModal: React.FC<BeastDetailModalProps> = ({
             <div className="text-[11px] text-[#8C8478] pt-1">Makon: {beast.habitatNote}</div>
           </div>
 
-          {/* Income Comparison */}
           <div className="grid grid-cols-2 gap-2.5">
             <div className="rounded-xl bg-[#0C0D12] border border-white/10 p-3">
               <div className="text-[11px] text-[#9A9183]">Hozirgi daromad</div>
-              <div className="text-sm font-mono-num font-bold text-emerald-400 mt-0.5">
+              <div className="text-sm font-mono-num font-bold text-emerald-400 mt-0.5 whitespace-nowrap">
                 +{formatCompactCoins(currentIncome)} / soat
               </div>
             </div>
             <div className="rounded-xl bg-[#0C0D12] border border-white/10 p-3">
               <div className="text-[11px] text-[#9A9183]">Keyingi daraja</div>
-              <div className="text-sm font-mono-num font-bold text-[#FCE38A] mt-0.5">
+              <div className="text-sm font-mono-num font-bold text-[#FCE38A] mt-0.5 whitespace-nowrap">
                 +{formatCompactCoins(nextIncome)} / soat
               </div>
             </div>
           </div>
 
-          {/* Upgrade CTA */}
           <button
             type="button"
             disabled={!canUpgrade}
             onClick={() => onUpgradeBeast(beast)}
-            className={`w-full min-h-[48px] rounded-xl px-4 py-3 text-sm font-bold flex items-center justify-center gap-2 transition-transform active:scale-[0.98] ${
+            className={`w-full min-h-[48px] rounded-xl px-4 py-3 text-xs sm:text-sm font-bold whitespace-nowrap flex items-center justify-center gap-1.5 transition-transform active:scale-[0.98] ${
               canUpgrade
                 ? 'bg-gradient-to-r from-[#B88D28] via-[#E4BA47] to-[#FCE38A] text-[#08090C]'
                 : 'bg-[#171923] text-[#7D7569] border border-white/10 cursor-not-allowed'
@@ -126,14 +130,14 @@ export const BeastDetailModal: React.FC<BeastDetailModalProps> = ({
           >
             {!refOk ? (
               <>
-                <Lock className="w-4 h-4" />
+                <Lock className="w-4 h-4 shrink-0" />
                 <span>{beast.referralRequired} do&apos;st taklif qiling</span>
               </>
             ) : (
               <>
-                <span>{level > 0 ? 'Darajani oshirish' : 'Sotib olish'}</span>
+                <span>{level > 0 ? 'Kuchaytirish' : 'Sotib olish'}</span>
                 <span className="font-mono-num">· {formatCompactCoins(cost)}</span>
-                <GoldCoinIcon size={18} />
+                <GoldCoinIcon size={16} />
               </>
             )}
           </button>

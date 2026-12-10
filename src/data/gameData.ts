@@ -2,10 +2,18 @@ import {
   BeastCategoryId,
   BeastDefinition,
   BiomeDefinition,
-  BiomeId,
   CategoryDefinition,
   HeroStage,
+  LandExpansionTier,
 } from '../types/game';
+
+const HERO_IMG_1 = '/assets/aistudio/1796917534317_7fb1a984.jpg';
+const HERO_IMG_2 = '/assets/aistudio/1796917563072_a2e6ac7e.jpg';
+const HERO_IMG_3 = '/assets/aistudio/1796917579873_fc7eb9d2.jpg';
+const HERO_IMG_4 = '/assets/aistudio/1796917592117_83fb95c6.jpg';
+const HERO_IMG_5 = '/assets/aistudio/1796917602676_5391520a.jpg';
+const HERO_IMG_6 = '/assets/aistudio/1796917623954_fb1faed4.jpg';
+const HERO_IMG_7 = '/assets/aistudio/1796917640211_5120cebb.jpg';
 
 export const HERO_STAGES: HeroStage[] = [
   {
@@ -17,108 +25,188 @@ export const HERO_STAGES: HeroStage[] = [
     tapBonusMultiplier: 1.05,
     incomeBonusMultiplier: 1.0,
     airdropMultiplier: 1.0,
+    portraitUrl: HERO_IMG_1,
+    visorTint: 'rgba(245, 176, 65, 0.14)',
+    armorOverlayClass: 'contrast-105 saturate-105',
     armorPalette: {
-      primary: '#9A7B2C',
-      glow: '#D4AF37',
-      ringColor: '#C9A227',
-      description: "Boshlang'ich obsidian zirh va qahrabo-oltin vizor.",
+      primary: '#F5B041',
+      glow: '#FCE38A',
+      ringColor: '#F5B041',
+      description: 'Alp Coin ekotizimi bo‘ylab ilk qadam: klassik ko‘k diplomatik kostyum.',
     },
   },
   {
     level: 2,
     title: 'Field Researcher',
     uzbekTitle: 'Daraja 2: Field Researcher',
-    minCoins: 15_000,
+    minCoins: 25_000,
     bonusLabel: '+15% Tap',
     tapBonusMultiplier: 1.15,
     incomeBonusMultiplier: 1.0,
     airdropMultiplier: 1.05,
+    portraitUrl: HERO_IMG_2,
+    visorTint: 'rgba(0, 210, 211, 0.16)',
+    armorOverlayClass: 'contrast-105 saturate-105',
     armorPalette: {
-      primary: '#C89E32',
-      glow: '#F2C94C',
-      ringColor: '#E6B83A',
-      description: 'Kuchaytirilgan dala skaneri va oltin yelka qalqonlari.',
+      primary: '#F5B041',
+      glow: '#00E5FF',
+      ringColor: '#F5B041',
+      description: 'Yosh diplomat darajasi: xizmat kepkasi va dala tadqiqot daftari.',
     },
   },
   {
     level: 3,
     title: 'Bio-Ranger',
     uzbekTitle: 'Daraja 3: Bio-Ranger',
-    minCoins: 50_000,
+    minCoins: 150_000,
     bonusLabel: '+30% Income',
     tapBonusMultiplier: 1.15,
     incomeBonusMultiplier: 1.3,
     airdropMultiplier: 1.15,
+    portraitUrl: HERO_IMG_3,
+    visorTint: 'rgba(0, 229, 255, 0.16)',
+    armorOverlayClass: 'contrast-105 saturate-105',
     armorPalette: {
-      primary: '#34D399',
-      glow: '#F5D061',
-      ringColor: '#34D399',
-      description: "Ekotizim rezonatori o'rnatilgan Bio-Ranger zirhi.",
+      primary: '#00E5FF',
+      glow: '#F5B041',
+      ringColor: '#F5B041',
+      description: 'Diplomat: oltin gerbli kepka, ko‘krak nishoni va rasmiy sayohat portfeli.',
     },
   },
   {
     level: 4,
     title: 'Apex Tracker',
     uzbekTitle: 'Daraja 4: Apex Tracker',
-    minCoins: 150_000,
+    minCoins: 1_000_000,
     bonusLabel: '+50% Income',
     tapBonusMultiplier: 1.25,
     incomeBonusMultiplier: 1.5,
     airdropMultiplier: 1.3,
+    portraitUrl: HERO_IMG_4,
+    visorTint: 'rgba(245, 176, 65, 0.16)',
+    armorOverlayClass: 'contrast-105 saturate-105',
     armorPalette: {
-      primary: '#F59E0B',
-      glow: '#FDE68A',
-      ringColor: '#F59E0B',
-      description: "Yirtqichlar izini aniqlovchi golografik vizor va titan qatlam.",
+      primary: '#F5B041',
+      glow: '#00E5FF',
+      ringColor: '#00E5FF',
+      description: 'Oltin dafna yaprog‘i tikilgan kepka, kashtali yenglar va kiber-portfel.',
     },
   },
   {
     level: 5,
     title: 'Dino Commander',
     uzbekTitle: 'Daraja 5: Dino Commander',
-    minCoins: 500_000,
+    minCoins: 5_000_000,
     bonusLabel: '+75% Income',
     tapBonusMultiplier: 1.35,
     incomeBonusMultiplier: 1.75,
     airdropMultiplier: 1.6,
+    portraitUrl: HERO_IMG_5,
+    visorTint: 'rgba(245, 176, 65, 0.18)',
+    armorOverlayClass: 'contrast-105 saturate-105',
     armorPalette: {
-      primary: '#EA580C',
-      glow: '#FBBF24',
-      ringColor: '#F97316',
-      description: 'Qadimiy ajdarho runalari bilan bezatilgan qo‘mondon zirhi.',
+      primary: '#F5B041',
+      glow: '#FCE38A',
+      ringColor: '#F5B041',
+      description: 'Oltin epoletlar, naqshli shohona yopinchiq va yorqin energiya hoshiyasi.',
     },
   },
   {
     level: 6,
     title: 'Astral Guardian',
     uzbekTitle: 'Daraja 6: Astral Guardian',
-    minCoins: 1_500_000,
+    minCoins: 25_000_000,
     bonusLabel: '+100% Income',
     tapBonusMultiplier: 1.5,
     incomeBonusMultiplier: 2.0,
     airdropMultiplier: 2.0,
+    portraitUrl: HERO_IMG_6,
+    visorTint: 'rgba(0, 229, 255, 0.18)',
+    armorOverlayClass: 'contrast-105 saturate-110',
     armorPalette: {
-      primary: '#60A5FA',
-      glow: '#FDE047',
-      ringColor: '#93C5FD',
-      description: 'Yulduz energiyasi bilan to‘yingan samoviy himoyachi zirhi.',
+      primary: '#00E5FF',
+      glow: '#F5B041',
+      ringColor: '#F5B041',
+      description: 'Grand Chancellor: golografik orbital halqa, oliy ordenlar va shohona mantiya.',
     },
   },
   {
     level: 7,
     title: 'Cosmic Sovereign',
     uzbekTitle: 'Daraja 7: Cosmic Sovereign',
-    minCoins: 5_000_000,
+    minCoins: 100_000_000,
     bonusLabel: '+250% VIP Airdrop',
     tapBonusMultiplier: 2.0,
     incomeBonusMultiplier: 2.5,
     airdropMultiplier: 3.5,
+    portraitUrl: HERO_IMG_7,
+    visorTint: 'rgba(0, 229, 255, 0.2)',
+    armorOverlayClass: 'contrast-105 saturate-110',
     armorPalette: {
-      primary: '#FDE047',
-      glow: '#FFF3B0',
+      primary: '#FCE38A',
+      glow: '#00E5FF',
       ringColor: '#FCE38A',
-      description: 'Mutlaq oltin energiya qanotlari va Kosmik Hukmdor toji.',
+      description: 'Supreme Diplomat: golografik qalqonlar, chaqmoq aurasi va VIP Airdrop toji.',
     },
+  },
+];
+
+export const SANCTUARY_MASTER_MAP_URL =
+  '/assets/aistudio/photorealistic-cinematic-aerial-view-of-a-fantasy-_d4e3ed48.jpg';
+
+export const SANCTUARY_LOCK_CREST_URL =
+  '/assets/aistudio/swirling-dark-storm-clouds-with-flashes-of-lightni_04705730.png';
+
+export const LAND_EXPANSION_TIERS: LandExpansionTier[] = [
+  {
+    tier: 1,
+    name: '1-bosqich',
+    hectaresLabel: '100 Gektar',
+    hectaresValue: 100,
+    upgradeCost: 0,
+    maxAnimals: 3,
+    roamRadiusScale: 0.54,
+    airdropBonusMultiplier: 1.0,
+  },
+  {
+    tier: 2,
+    name: '2-bosqich',
+    hectaresLabel: '500 Gektar',
+    hectaresValue: 500,
+    upgradeCost: 15_000,
+    maxAnimals: 5,
+    roamRadiusScale: 0.72,
+    airdropBonusMultiplier: 1.1,
+  },
+  {
+    tier: 3,
+    name: '3-bosqich',
+    hectaresLabel: '2,000 Gektar',
+    hectaresValue: 2_000,
+    upgradeCost: 75_000,
+    maxAnimals: 8,
+    roamRadiusScale: 0.9,
+    airdropBonusMultiplier: 1.25,
+  },
+  {
+    tier: 4,
+    name: '4-bosqich',
+    hectaresLabel: '10,000 Gektar',
+    hectaresValue: 10_000,
+    upgradeCost: 300_000,
+    maxAnimals: 12,
+    roamRadiusScale: 1.08,
+    airdropBonusMultiplier: 1.45,
+  },
+  {
+    tier: 5,
+    name: '5-bosqich',
+    hectaresLabel: 'Mega Biosfera',
+    hectaresValue: 50_000,
+    upgradeCost: 1_500_000,
+    maxAnimals: 20,
+    roamRadiusScale: 1.28,
+    airdropBonusMultiplier: 1.75,
   },
 ];
 
@@ -132,7 +220,9 @@ export const BIOMES: BiomeDefinition[] = [
     description:
       "Tabiiy sharsharalar, yashil o'tloqlar va tinch daryolar bilan qoplangan boshlang'ich ekotizim.",
     accentHex: '#34D399',
-    center: [-7.5, 0, 5.5],
+    aerialImageUrl: '/assets/aistudio/photorealistic-aerial-view-of-a-lush-emerald-green_5da30749.png',
+    center: [-7.2, 0, 5.8],
+    mapPos: { x: 26, y: 73 }, // Bottom-left
   },
   {
     id: 'canyon',
@@ -141,20 +231,24 @@ export const BIOMES: BiomeDefinition[] = [
     unlockCost: 10_000,
     roleFocus: 'Yirtqichlar makoni',
     description:
-      'Baland obsidian qoyalar, tumanli kanyonlar va yirtqich turlar uchun tabiiy ov hududi.',
+      'Baland tosh qoyalar, ko‘prikli kanyonlar va yirtqich turlar uchun tabiiy ov hududi.',
     accentHex: '#F59E0B',
-    center: [7.5, 0, 5.5],
+    aerialImageUrl: '/assets/aistudio/photorealistic-aerial-view-of-a-dramatic-dark-rock_2c0e8609.png',
+    center: [-7.2, 0, -6.2],
+    mapPos: { x: 74, y: 73 }, // Bottom-right
   },
   {
     id: 'volcano',
     name: 'Dinozavrlar Oroli',
-    subtitle: 'Vulkanik o‘rmon va lava oqimlari',
+    subtitle: "Vulkanik o'rmon va lava oqimlari",
     unlockCost: 50_000,
     roleFocus: 'Dinozavrlar makoni',
     description:
       "Qizigan magma yoriqlari va gigant paporotnik o'rmonlari orasidagi qadimiy orol.",
     accentHex: '#EF4444',
-    center: [-6.5, 0, -7.5],
+    aerialImageUrl: '/assets/aistudio/photorealistic-aerial-view-of-a-prehistoric-volcan_3bae4472.png',
+    center: [7.2, 0, 5.8],
+    mapPos: { x: 26, y: 27 }, // Top-left
   },
   {
     id: 'sky',
@@ -163,9 +257,11 @@ export const BIOMES: BiomeDefinition[] = [
     unlockCost: 250_000,
     roleFocus: 'Samoviy mavjudotlar',
     description:
-      'Qutb yog‘dusi va oltin energiya oqimlari bilan o‘ralgan muallaq kristall tog‘lar.',
+      "Qutb yog'dusi va oltin energiya oqimlari bilan o'ralgan muallaq kristall tog'lar.",
     accentHex: '#38BDF8',
-    center: [6.5, 3.8, -7.5],
+    aerialImageUrl: '/assets/aistudio/photorealistic-majestic-floating-crystalline-sky-i_2f08a791.png',
+    center: [7.2, 4.2, -6.2],
+    mapPos: { x: 74, y: 27 }, // Top-right
   },
 ];
 
@@ -209,9 +305,11 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'canyon',
     role: 'predator',
     baseCost: 800,
-    baseIncome: 180,
+    baseIncome: 72, // -60%
     imageUrl: '/src/assets/images/beast_snow_leopard_1796855893396.jpg',
-    palette: ['#D6DCE5', '#475569', '#F5D061'],
+    wikiTitle: 'Snow_leopard',
+    palette: ['#E2E8F0', '#334155', '#F5D061'],
+    sceneMood: 'snow_peak',
     silhouetteType: 'bigcat',
     habitatNote: "Markaziy Osiyo baland tog' tizmalari",
     ecoFact:
@@ -226,8 +324,11 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'canyon',
     role: 'predator',
     baseCost: 2_400,
-    baseIncome: 460,
-    palette: ['#EA580C', '#1C1917', '#FDE047'],
+    baseIncome: 184, // -60%
+    imageUrl: '/src/assets/images/beast_amur_tiger_clean_1796906176693.jpg',
+    wikiTitle: 'Siberian_tiger',
+    palette: ['#F97316', '#292524', '#FDE047'],
+    sceneMood: 'winter_forest',
     silhouetteType: 'bigcat',
     habitatNote: "Uzoq Sharq tayga o'rmonlari",
     ecoFact:
@@ -242,8 +343,10 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'valley',
     role: 'herbivore',
     baseCost: 6_200,
-    baseIncome: 1_100,
-    palette: ['#94A3B8', '#334155', '#E2C067'],
+    baseIncome: 440,
+    imageUrl: '/src/assets/images/white_rhino_portrait_1796927649542.jpg',
+    palette: ['#D6CFC2', '#44403C', '#F59E0B'],
+    sceneMood: 'savannah',
     silhouetteType: 'rhino',
     habitatNote: 'Afrika savannalari va qo‘riqxonalar',
     ecoFact:
@@ -258,9 +361,11 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'valley',
     role: 'herbivore',
     baseCost: 14_000,
-    baseIncome: 2_500,
+    baseIncome: 1_000,
     referralRequired: 2,
-    palette: ['#3F3F46', '#18181B', '#34D399'],
+    wikiTitle: 'Mountain_gorilla',
+    palette: ['#71717A', '#1E293B', '#34D399'],
+    sceneMood: 'misty_jungle',
     silhouetteType: 'gorilla',
     habitatNote: "Virunga vulkanik tog' o'rmonlari",
     ecoFact:
@@ -275,8 +380,10 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'valley',
     role: 'herbivore',
     baseCost: 28_000,
-    baseIncome: 4_800,
-    palette: ['#C2410C', '#451A03', '#FBBF24'],
+    baseIncome: 1_920,
+    wikiTitle: 'Red_panda',
+    palette: ['#EA580C', '#14532D', '#FBBF24'],
+    sceneMood: 'mossy_branch',
     silhouetteType: 'panda',
     habitatNote: "Himolay bambuk o'rmonlari",
     ecoFact:
@@ -291,8 +398,10 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'canyon',
     role: 'predator',
     baseCost: 55_000,
-    baseIncome: 9_200,
-    palette: ['#E2E8F0', '#475569', '#38BDF8'],
+    baseIncome: 3_680,
+    wikiTitle: 'Polar_bear',
+    palette: ['#F8FAFC', '#0E7490', '#67E8F9'],
+    sceneMood: 'arctic_aurora',
     silhouetteType: 'bear',
     habitatNote: 'Arktika muzliklari va sohillari',
     ecoFact:
@@ -307,8 +416,10 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'valley',
     role: 'herbivore',
     baseCost: 110_000,
-    baseIncome: 17_500,
-    palette: ['#1D4ED8', '#0F172A', '#93C5FD'],
+    baseIncome: 7_000,
+    wikiTitle: 'Blue_whale',
+    palette: ['#38BDF8', '#0C4A6E', '#BAE6FD'],
+    sceneMood: 'deep_ocean',
     silhouetteType: 'whale',
     habitatNote: 'Dunyo okeanlari chuqurliklari',
     ecoFact:
@@ -323,8 +434,10 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'valley',
     role: 'herbivore',
     baseCost: 220_000,
-    baseIncome: 34_000,
-    palette: ['#78716C', '#292524', '#D4AF37'],
+    baseIncome: 13_600,
+    wikiTitle: 'Sumatran_elephant',
+    palette: ['#A8A29E', '#14532D', '#FBBF24'],
+    sceneMood: 'rainforest',
     silhouetteType: 'elephant',
     habitatNote: "Sumatra tropik o'rmonlari",
     ecoFact:
@@ -343,9 +456,10 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'valley',
     role: 'herbivore',
     baseCost: 1_500,
-    baseIncome: 340,
+    baseIncome: 136,
     imageUrl: '/src/assets/images/beast_woolly_mammoth_1796855893252.jpg',
-    palette: ['#78350F', '#271911', '#FDE68A'],
+    palette: ['#92400E', '#1E293B', '#FDE68A'],
+    sceneMood: 'ice_blizzard',
     silhouetteType: 'mammoth',
     habitatNote: 'Pleistotsen davri muz tundrasi',
     ecoFact:
@@ -360,8 +474,10 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'canyon',
     role: 'predator',
     baseCost: 4_500,
-    baseIncome: 820,
+    baseIncome: 328,
+    imageUrl: '/src/assets/images/beast_smilodon_1796903299573.jpg',
     palette: ['#D97706', '#292524', '#FDE047'],
+    sceneMood: 'ice_canyon',
     silhouetteType: 'sabertooth',
     habitatNote: 'Qadimiy Amerika tekisliklari',
     ecoFact:
@@ -376,8 +492,11 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'valley',
     role: 'herbivore',
     baseCost: 11_000,
-    baseIncome: 1_950,
-    palette: ['#64748B', '#1E293B', '#FBBF24'],
+    baseIncome: 780,
+    photoPrompt:
+      'single living prehistoric Dodo bird Raphus cucullatus standing on tropical Mauritius island beach with lush green ferns, soft grey plumage, curved beak, national geographic wildlife photography 8k photorealistic',
+    palette: ['#94A3B8', '#065F46', '#FBBF24'],
+    sceneMood: 'tropical_isle',
     silhouetteType: 'dodo',
     habitatNote: 'Mavrikiy oroli sohillari',
     ecoFact:
@@ -392,9 +511,12 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'valley',
     role: 'herbivore',
     baseCost: 24_000,
-    baseIncome: 4_200,
+    baseIncome: 1_680,
     referralRequired: 4,
-    palette: ['#92400E', '#1C1917', '#A3E635'],
+    photoPrompt:
+      'single living giant prehistoric ground sloth Megatherium standing in misty South American ancient forest, thick brown shaggy fur, huge claws, national geographic wildlife render 8k photorealistic',
+    palette: ['#B45309', '#14532D', '#A3E635'],
+    sceneMood: 'ancient_forest',
     silhouetteType: 'sloth',
     habitatNote: 'Janubiy Amerika savannalari',
     ecoFact:
@@ -409,8 +531,11 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'valley',
     role: 'herbivore',
     baseCost: 48_000,
-    baseIncome: 8_100,
-    palette: ['#713F12', '#1C1917', '#E2E8F0'],
+    baseIncome: 3_240,
+    photoPrompt:
+      'single living ice age Woolly Rhinoceros Coelodonta antiquitatis walking through snowy Siberian steppe, thick reddish-brown fur, long curved front horn, anatomically accurate, photorealistic wildlife photography 8k',
+    palette: ['#A16207', '#334155', '#E2E8F0'],
+    sceneMood: 'tundra_snow',
     silhouetteType: 'rhino',
     habitatNote: 'Yevroosiyo sovuq dashtlari',
     ecoFact:
@@ -425,8 +550,11 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'canyon',
     role: 'predator',
     baseCost: 95_000,
-    baseIncome: 15_500,
-    palette: ['#334155', '#090D16', '#38BDF8'],
+    baseIncome: 6_200,
+    photoPrompt:
+      'single colossal prehistoric Megalodon shark swimming underwater in sunlit deep blue ocean rays, massive jaws, realistic marine wildlife photography 8k',
+    palette: ['#475569', '#082F49', '#38BDF8'],
+    sceneMood: 'abyss_ocean',
     silhouetteType: 'shark',
     habitatNote: 'Qadimiy iliq okeanlar',
     ecoFact:
@@ -441,8 +569,11 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'valley',
     role: 'herbivore',
     baseCost: 185_000,
-    baseIncome: 29_000,
-    palette: ['#A16207', '#1C1917', '#34D399'],
+    baseIncome: 11_600,
+    photoPrompt:
+      'single living Giant Moa prehistoric flightless bird standing in lush emerald New Zealand fern forest, long feathered neck, national geographic wildlife photography 8k photorealistic',
+    palette: ['#CA8A04', '#064E3B', '#34D399'],
+    sceneMood: 'valley_meadow',
     silhouetteType: 'moa',
     habitatNote: "Yangi Zelandiya o'rmonlari",
     ecoFact:
@@ -457,8 +588,11 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'valley',
     role: 'herbivore',
     baseCost: 360_000,
-    baseIncome: 56_000,
-    palette: ['#B45309', '#18181B', '#FDE68A'],
+    baseIncome: 22_400,
+    photoPrompt:
+      'single majestic Megaloceros Irish Elk giant prehistoric stag with massive wide antlers standing in golden morning mist meadow, anatomically accurate, photorealistic wildlife photography 8k',
+    palette: ['#D97706', '#292524', '#FDE68A'],
+    sceneMood: 'golden_mist',
     silhouetteType: 'elk',
     habitatNote: 'Qadimiy Irlandiya va Yevroosiyo dashtlari',
     ecoFact:
@@ -477,9 +611,10 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'volcano',
     role: 'herbivore',
     baseCost: 4_000,
-    baseIncome: 950,
+    baseIncome: 380,
     imageUrl: '/src/assets/images/beast_triceratops_1796855893387.jpg',
-    palette: ['#78350F', '#1F2937', '#F97316'],
+    palette: ['#B45309', '#1F2937', '#F97316'],
+    sceneMood: 'volcano_jungle',
     silhouetteType: 'triceratops',
     habitatNote: 'Bo‘r davri paporotnik vodiylari',
     ecoFact:
@@ -494,8 +629,10 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'volcano',
     role: 'predator',
     baseCost: 12_000,
-    baseIncome: 2_600,
-    palette: ['#991B1B', '#18181B', '#F59E0B'],
+    baseIncome: 1_040,
+    imageUrl: '/src/assets/images/beast_trex_volcano_1796903300497.jpg',
+    palette: ['#DC2626', '#18181B', '#F59E0B'],
+    sceneMood: 'lava_peak',
     silhouetteType: 'trex',
     habitatNote: 'Mezozoy davri vulkanik o‘rmonlari',
     ecoFact:
@@ -510,8 +647,11 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'volcano',
     role: 'predator',
     baseCost: 30_000,
-    baseIncome: 5_800,
-    palette: ['#0F766E', '#111827', '#FB923C'],
+    baseIncome: 2_320,
+    photoPrompt:
+      'single living prehistoric Spinosaurus dinosaur with tall dorsal sail standing in misty prehistoric river jungle, scaled skin, anatomically accurate, unreal engine 5 cinematic 8k photorealistic',
+    palette: ['#14B8A6', '#0F172A', '#FB923C'],
+    sceneMood: 'prehistoric_river',
     silhouetteType: 'spino',
     habitatNote: 'Qadimiy botqoqlik va daryo deltalari',
     ecoFact:
@@ -526,9 +666,12 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'volcano',
     role: 'herbivore',
     baseCost: 65_000,
-    baseIncome: 12_000,
+    baseIncome: 4_800,
     referralRequired: 6,
-    palette: ['#3F6212', '#1C1917', '#FACC15'],
+    photoPrompt:
+      'single living Brachiosaurus sauropod dinosaur towering among sunlit jurassic pine trees with golden rays, realistic textured skin, 8k photorealistic paleoart',
+    palette: ['#65A30D', '#14532D', '#FACC15'],
+    sceneMood: 'misty_canopy',
     silhouetteType: 'brachio',
     habitatNote: 'Yura davri baland ignabargli o‘rmonlari',
     ecoFact:
@@ -543,8 +686,11 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'volcano',
     role: 'predator',
     baseCost: 130_000,
-    baseIncome: 22_500,
-    palette: ['#B45309', '#111827', '#EF4444'],
+    baseIncome: 9_000,
+    photoPrompt:
+      'single living Velociraptor predator dinosaur crouched in dark prehistoric fern jungle, sharp golden eyes, detailed scales and subtle feathers, 8k photorealistic cinematic render',
+    palette: ['#D97706', '#064E3B', '#EF4444'],
+    sceneMood: 'dark_ferns',
     silhouetteType: 'raptor',
     habitatNote: 'Gobi cho‘li qadimiy qumliklari',
     ecoFact:
@@ -559,8 +705,11 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'volcano',
     role: 'predator',
     baseCost: 260_000,
-    baseIncome: 44_000,
-    palette: ['#4338CA', '#0F172A', '#FBBF24'],
+    baseIncome: 17_600,
+    photoPrompt:
+      'single living Pteranodon pterosaur soaring with wide wings above volcanic coastal cliffs at sunset, sharp crest, 8k photorealistic cinematic paleoart',
+    palette: ['#6366F1', '#431407', '#FBBF24'],
+    sceneMood: 'lava_cliffs',
     silhouetteType: 'ptero',
     habitatNote: 'Qadimiy dengiz qoyalari',
     ecoFact:
@@ -575,8 +724,11 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'volcano',
     role: 'herbivore',
     baseCost: 520_000,
-    baseIncome: 84_000,
-    palette: ['#57534E', '#1C1917', '#FB923C'],
+    baseIncome: 33_600,
+    photoPrompt:
+      'single living heavily armored Ankylosaurus dinosaur with spiked shell and tail club walking across rocky volcanic canyon, 8k photorealistic paleoart',
+    palette: ['#78716C', '#292524', '#FB923C'],
+    sceneMood: 'rocky_canyon',
     silhouetteType: 'ankylo',
     habitatNote: 'Toshloq vulqon etaklari',
     ecoFact:
@@ -591,8 +743,11 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'volcano',
     role: 'herbivore',
     baseCost: 980_000,
-    baseIncome: 155_000,
-    palette: ['#15803D', '#18181B', '#F59E0B'],
+    baseIncome: 62_000,
+    photoPrompt:
+      'single living Stegosaurus dinosaur with amber dorsal armor plates in lush sunlit prehistoric valley, detailed skin texture, 8k photorealistic paleoart',
+    palette: ['#22C55E', '#18181B', '#F59E0B'],
+    sceneMood: 'dorsal_glow',
     silhouetteType: 'stego',
     habitatNote: 'Yura davri yashil vodiylari',
     ecoFact:
@@ -611,9 +766,10 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'sky',
     role: 'predator',
     baseCost: 25_000,
-    baseIncome: 5_500,
+    baseIncome: 2_200,
     imageUrl: '/src/assets/images/beast_solar_phoenix_1796855893240.jpg',
     palette: ['#F59E0B', '#451A03', '#FEF08A'],
+    sceneMood: 'solar_flames',
     silhouetteType: 'phoenix',
     habitatNote: 'Quyosh nurlari bilan to‘yingan samoviy cho‘qqilar',
     ecoFact:
@@ -628,8 +784,10 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'sky',
     role: 'predator',
     baseCost: 85_000,
-    baseIncome: 16_500,
+    baseIncome: 6_600,
+    imageUrl: '/src/assets/images/beast_cosmic_dragon_1796903301615.jpg',
     palette: ['#38BDF8', '#0C1428', '#FDE047'],
+    sceneMood: 'cosmic_nebula',
     silhouetteType: 'dragon',
     habitatNote: 'Muallaq kristall qoyalar orbitasi',
     ecoFact:
@@ -644,8 +802,11 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'sky',
     role: 'predator',
     baseCost: 210_000,
-    baseIncome: 38_000,
-    palette: ['#6366F1', '#0F172A', '#E0F2FE'],
+    baseIncome: 15_200,
+    photoPrompt:
+      'single majestic celestial silver timber wolf with glowing astral blue nebula fur standing on crystal mountain cliff under aurora borealis, single head, anatomically accurate, unreal engine 5 hyperrealistic wildlife render',
+    palette: ['#60A5FA', '#0F172A', '#BAE6FD'],
+    sceneMood: 'astral_blue',
     silhouetteType: 'wolf',
     habitatNote: 'Qutb yog‘dusi vodiylari',
     ecoFact:
@@ -660,9 +821,12 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'sky',
     role: 'herbivore',
     baseCost: 480_000,
-    baseIncome: 82_000,
+    baseIncome: 32_800,
     referralRequired: 10,
-    palette: ['#D4AF37', '#1E1B18', '#FEF08A'],
+    photoPrompt:
+      'single regal golden eagle and lion griffin perched above sunlit clouds, golden feathers, single head, anatomically accurate, photorealistic cinematic 8k dark fantasy wildlife portrait',
+    palette: ['#EAB308', '#1E1B18', '#FEF08A'],
+    sceneMood: 'celestial_gold',
     silhouetteType: 'griffin',
     habitatNote: 'Oltin bulutlar ustidagi qadimiy minora',
     ecoFact:
@@ -677,8 +841,11 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'sky',
     role: 'herbivore',
     baseCost: 950_000,
-    baseIncome: 160_000,
-    palette: ['#0284C7', '#082F49', '#FDE047'],
+    baseIncome: 64_000,
+    photoPrompt:
+      'single luminous sapphire white winged horse pegasus soaring through storm clouds with cyan lightning sparks, anatomically accurate, 8k photorealistic fantasy render',
+    palette: ['#38BDF8', '#082F49', '#FDE047'],
+    sceneMood: 'thunder_storm',
     silhouetteType: 'pegasus',
     habitatNote: 'Momaqaldiroq bulutlari cho‘qqisi',
     ecoFact:
@@ -693,8 +860,11 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'sky',
     role: 'predator',
     baseCost: 1_850_000,
-    baseIncome: 310_000,
-    palette: ['#06B6D4', '#083344', '#E0F2FE'],
+    baseIncome: 124_000,
+    photoPrompt:
+      'single colossal crystalline ice dragon whale leviathan glowing cyan gliding beside arctic glaciers, anatomically accurate, hyperrealistic cinematic 8k artwork',
+    palette: ['#22D3EE', '#083344', '#E0F2FE'],
+    sceneMood: 'crystal_ice',
     silhouetteType: 'leviathan',
     habitatNote: 'Samoviy muz kristallari dengizi',
     ecoFact:
@@ -709,8 +879,11 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'sky',
     role: 'predator',
     baseCost: 3_600_000,
-    baseIncome: 590_000,
-    palette: ['#EA580C', '#431407', '#FEF08A'],
+    baseIncome: 236_000,
+    photoPrompt:
+      'single noble lion with radiant molten gold mane standing on obsidian mountain peak at sunset, single head, anatomically accurate, national geographic photorealistic 8k',
+    palette: ['#FB923C', '#431407', '#FEF08A'],
+    sceneMood: 'solar_corona',
     silhouetteType: 'lion',
     habitatNote: 'Oltin nurli samoviy taxt',
     ecoFact:
@@ -725,8 +898,11 @@ export const BEASTS: BeastDefinition[] = [
     biome: 'sky',
     role: 'herbivore',
     baseCost: 7_200_000,
-    baseIncome: 1_150_000,
-    palette: ['#A78BFA', '#1E1B4B', '#F5D061'],
+    baseIncome: 460_000,
+    photoPrompt:
+      'single sleek mystical silver violet panther leopard under glowing crescent moon and starry sky, single head, anatomically accurate, photorealistic wildlife photography 8k',
+    palette: ['#C4B5FD', '#1E1B4B', '#F5D061'],
+    sceneMood: 'crescent_moon',
     silhouetteType: 'bigcat',
     habitatNote: 'Tungi yulduzlar va oy nuri bog‘i',
     ecoFact:
@@ -756,8 +932,9 @@ export const getDailyComboTargetIds = (dateKey: string): [string, string, string
   return DAILY_COMBO_POOL[hash % DAILY_COMBO_POOL.length];
 };
 
+// Challenging 1.85x upgrade cost multiplier per level
 export const getBeastUpgradeCost = (beast: BeastDefinition, currentLevel: number): number => {
-  return Math.round(beast.baseCost * Math.pow(1.45, currentLevel));
+  return Math.round(beast.baseCost * Math.pow(1.85, currentLevel));
 };
 
 export const getBeastIncomeAtLevel = (beast: BeastDefinition, level: number): number => {
@@ -767,8 +944,9 @@ export const getBeastIncomeAtLevel = (beast: BeastDefinition, level: number): nu
 
 export const formatCompactCoins = (value: number): string => {
   const abs = Math.floor(value);
-  if (abs >= 1_000_000_000) return `${(abs / 1_000_000_000).toFixed(2)}B`;
-  if (abs >= 1_000_000) return `${(abs / 1_000_000).toFixed(2)}M`;
-  if (abs >= 10_000) return `${(abs / 1_000).toFixed(1)}K`;
+  if (abs >= 1_000_000_000) return `${Number((abs / 1_000_000_000).toFixed(2))}B`;
+  if (abs >= 1_000_000) return `${Number((abs / 1_000_000).toFixed(2))}M`;
+  if (abs >= 10_000) return `${Number((abs / 1_000).toFixed(1))}K`;
+  if (abs >= 1_000) return `${Number((abs / 1_000).toFixed(2))}K`;
   return abs.toLocaleString('en-US').replace(/,/g, ' ');
 };

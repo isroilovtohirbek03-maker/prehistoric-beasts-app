@@ -2,18 +2,29 @@ import {
   BEASTS,
   BIOMES,
   HERO_STAGES,
+  LAND_EXPANSION_TIERS,
   getBeastIncomeAtLevel,
   getTodayKey,
 } from '../data/gameData';
 import { BeastDefinition, BiomeId, GameState, HeroStage } from '../types/game';
+import {
+  getTelegramStartParam,
+  parseVerifiedReferrerId,
+  resolveTelegramUserId,
+} from './telegram';
 
-export const STORAGE_KEY = 'alp_eco_genesis_state_v1';
+export const STORAGE_KEY = 'alp_eco_genesis_state_v2';
 
 export const createInitialGameState = (): GameState => {
   const today = getTodayKey();
+  const userId = resolveTelegramUserId();
+  const startParam = getTelegramStartParam();
+  const referrerId = parseVerifiedReferrerId(startParam, userId);
+
   return {
-    coins: 5_000,
-    peakCoins: 5_000,
+    userId,
+    coins: referrerId ? 26_000 : 1_000, // Start new players with 1,000 coins (+25k welcome if valid ref_ start_param)
+    peakCoins: referrerId ? 26_000 : 1_000,
     energy: 1_000,
     multitapLevel: 1,
     energyLimitLevel: 1,
@@ -21,14 +32,15 @@ export const createInitialGameState = (): GameState => {
     lastRefillResetDate: today,
     lastEnergyTick: Date.now(),
     unlockedBiomes: ['valley'],
+    biomeExpansions: { valley: 1, canyon: 1, volcano: 1, sky: 1 },
     cardLevels: {},
-    referralCount: 0,
+    referralCount: referrerId ? 1 : 0,
+    verifiedReferralIds: referrerId ? [referrerId] : [],
     dailyComboUpgradedIds: [],
     dailyComboDate: today,
     dailyComboClaimed: false,
     totalTaps: 0,
-    // 29 days 23 hours 59 minutes 59 seconds from initial session start
-    celestialTimerEnd: Date.now() + ((29 * 24 * 3600 + 23 * 3600 + 59 * 60 + 59) * 1000),
+    celestialTimerEnd: Date.now() + (29 * 24 * 3600 + 23 * 3600 + 59 * 60 + 59) * 1000,
   };
 };
 
@@ -39,18 +51,50 @@ export const loadGameState = (): GameState => {
     const parsed = JSON.parse(raw) as Partial<GameState>;
     const base = createInitialGameState();
     const today = getTodayKey();
+    const userId = resolveTelegramUserId();
+
+    const verifiedReferralIds = Array.isArray(parsed.verifiedReferralIds)
+      ? parsed.verifiedReferralIds
+      : [];
+
+    const validBiomeIds = new Set<BiomeId>(['valley', 'canyon', 'volcano', 'sky']);
+    const cleanedBiomes = Array.isArray(parsed.unlockedBiomes)
+      ? (parsed.unlockedBiomes.filter((id): id is BiomeId => validBiomeIds.has(id as BiomeId)))
+      : ['valley' as BiomeId];
+
+    const rawExp = parsed.biomeExpansions && typeof parsed.biomeExpansions === 'object'
+      ? parsed.biomeExpansions
+      : {};
+    const biomeExpansions: Record<BiomeId, number> = {
+      valley: Math.max(1, Math.min(5, Number((rawExp as Record<string, number>).valley) || 1)),
+      canyon: Math.max(1, Math.min(5, Number((rawExp as Record<string, number>).canyon) || 1)),
+      volcano: Math.max(1, Math.min(5, Number((rawExp as Record<string, number>).volcano) || 1)),
+      sky: Math.max(1, Math.min(5, Number((rawExp as Record<string, number>).sky) || 1)),
+    };
+
     const merged: GameState = {
       ...base,
       ...parsed,
-      unlockedBiomes:
-        Array.isArray(parsed.unlockedBiomes) && parsed.unlockedBiomes.length > 0
-          ? (parsed.unlockedBiomes as BiomeId[])
-          : ['valley'],
+      userId,
+      unlockedBiomes: cleanedBiomes.length > 0 ? cleanedBiomes : ['valley'],
+      biomeExpansions,
       cardLevels: parsed.cardLevels && typeof parsed.cardLevels === 'object' ? parsed.cardLevels : {},
+      verifiedReferralIds,
+      referralCount: verifiedReferralIds.length,
       dailyComboUpgradedIds: Array.isArray(parsed.dailyComboUpgradedIds)
         ? parsed.dailyComboUpgradedIds
         : [],
     };
+
+    // Verify new start_param referral if launched via a new valid invite param
+    const startParam = getTelegramStartParam();
+    const newRefId = parseVerifiedReferrerId(startParam, userId);
+    if (newRefId && !merged.verifiedReferralIds.includes(newRefId)) {
+      merged.verifiedReferralIds = [...merged.verifiedReferralIds, newRefId];
+      merged.referralCount = merged.verifiedReferralIds.length;
+      merged.coins += 25_000;
+      merged.peakCoins = Math.max(merged.peakCoins, merged.coins);
+    }
 
     if (merged.lastRefillResetDate !== today) {
       merged.freeRefillsRemaining = 3;
@@ -62,14 +106,13 @@ export const loadGameState = (): GameState => {
       merged.dailyComboClaimed = false;
     }
 
-    // Regenerate offline energy since lastEnergyTick
     const now = Date.now();
     const elapsedSec = Math.max(0, Math.floor((now - (merged.lastEnergyTick || now)) / 1000));
     const maxE = getMaxEnergy(merged);
     merged.energy = Math.min(maxE, (merged.energy ?? maxE) + elapsedSec * 2);
     merged.lastEnergyTick = now;
     if (!merged.celestialTimerEnd || merged.celestialTimerEnd <= now) {
-      merged.celestialTimerEnd = now + ((29 * 24 * 3600 + 23 * 3600 + 59 * 60 + 59) * 1000);
+      merged.celestialTimerEnd = now + (29 * 24 * 3600 + 23 * 3600 + 59 * 60 + 59) * 1000;
     }
 
     return merged;
@@ -130,7 +173,6 @@ export const getEcoHarmonyInfo = (state: GameState): EcoHarmonyInfo => {
     }
   }
 
-  // Eco-Harmony activates when both roles are present and balanced (diff <= 1 or within 30% parity)
   const diff = Math.abs(herbivores - predators);
   const maxRole = Math.max(herbivores, predators);
   const isActive = herbivores >= 1 && predators >= 1 && (diff <= 1 || diff / maxRole <= 0.35);
@@ -181,9 +223,24 @@ export const isBeastReferralUnlocked = (
   return referralCount >= beast.referralRequired;
 };
 
+export const getBiomeExpansionTier = (
+  biomeExpansions: Record<BiomeId, number> | undefined,
+  biomeId: BiomeId
+) => {
+  const tierNum = Math.max(1, Math.min(5, biomeExpansions?.[biomeId] || 1));
+  return LAND_EXPANSION_TIERS[tierNum - 1] || LAND_EXPANSION_TIERS[0];
+};
+
+export const getTotalExpandedHectares = (state: GameState): number => {
+  return state.unlockedBiomes.reduce((sum, biomeId) => {
+    return sum + getBiomeExpansionTier(state.biomeExpansions, biomeId).hectaresValue;
+  }, 0);
+};
+
 export interface AirdropBreakdown {
   totalScore: number;
   biomePoints: number;
+  expansionMultiplier: number;
   ecoPoints: number;
   animalLevelsPoints: number;
   heroRankPoints: number;
@@ -197,14 +254,23 @@ export const calculateAirdropRating = (state: GameState): AirdropBreakdown => {
   const eco = getEcoHarmonyInfo(state);
   const totalLevels = Object.values(state.cardLevels).reduce((sum, lvl) => sum + lvl, 0);
 
-  const biomePoints = state.unlockedBiomes.length * 1_500;
+  let expansionTierSum = 0;
+  let bonusMult = 1.0;
+  for (const bId of state.unlockedBiomes) {
+    const tierInfo = getBiomeExpansionTier(state.biomeExpansions, bId);
+    expansionTierSum += tierInfo.tier - 1;
+    bonusMult += tierInfo.airdropBonusMultiplier - 1.0;
+  }
+
+  const biomePoints = state.unlockedBiomes.length * 1_500 + expansionTierSum * 1_250;
   const ecoPoints = eco.isActive ? 2_500 : 0;
   const animalLevelsPoints = totalLevels * 420;
   const heroRankPoints = hero.level * 1_200;
   const friendPoints = state.referralCount * 900;
 
   const rawTotal = biomePoints + ecoPoints + animalLevelsPoints + heroRankPoints + friendPoints;
-  const totalScore = Math.round(rawTotal * hero.airdropMultiplier);
+  const expansionMultiplier = Number(bonusMult.toFixed(2));
+  const totalScore = Math.round(rawTotal * hero.airdropMultiplier * expansionMultiplier);
 
   let tierName = 'Bronza Kuzatuvchi';
   if (totalScore >= 80_000) tierName = 'Kosmik Elita (VIP)';
@@ -218,6 +284,7 @@ export const calculateAirdropRating = (state: GameState): AirdropBreakdown => {
   return {
     totalScore,
     biomePoints,
+    expansionMultiplier,
     ecoPoints,
     animalLevelsPoints,
     heroRankPoints,
@@ -228,11 +295,11 @@ export const calculateAirdropRating = (state: GameState): AirdropBreakdown => {
 };
 
 export const getMultitapUpgradeCost = (level: number): number => {
-  return Math.round(1_000 * Math.pow(1.65, level - 1));
+  return Math.round(1_000 * Math.pow(1.85, level - 1));
 };
 
 export const getEnergyLimitUpgradeCost = (level: number): number => {
-  return Math.round(1_200 * Math.pow(1.7, level - 1));
+  return Math.round(1_200 * Math.pow(1.85, level - 1));
 };
 
 export const getBiomeAnimalsCount = (state: GameState, biomeId: BiomeId): number => {

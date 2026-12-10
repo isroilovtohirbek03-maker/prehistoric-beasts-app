@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Lock, Users, Clock, HelpCircle, ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import {
   BEASTS,
@@ -10,7 +10,7 @@ import {
 } from '../data/gameData';
 import { BeastCategoryId, BeastDefinition } from '../types/game';
 import { isBeastReferralUnlocked, isBeastSequenceUnlocked } from '../utils/gameCalculations';
-import { getBeastArtUrl } from '../utils/beastArtGenerator';
+import { getBeastArtUrl, useBeastPortrait } from '../utils/beastArtGenerator';
 import { GoldCoinIcon } from './GoldCoinIcon';
 
 interface CardsTabProps {
@@ -59,17 +59,26 @@ const TiltBeastCard: React.FC<{
   onInspect,
 }) => {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const [imgError, setImgError] = useState(false);
   const cost = getBeastUpgradeCost(beast, level);
   const currentIncome = getBeastIncomeAtLevel(beast, level);
   const nextIncome = getBeastIncomeAtLevel(beast, level + 1);
   const incomeDelta = nextIncome - currentIncome;
   const canAfford = coins >= cost;
-  const isFullyUnlocked = seqUnlocked && refUnlocked;
 
-  const artUrl = useMemo(() => {
-    if (!seqUnlocked) return '';
-    return getBeastArtUrl(beast);
-  }, [beast, seqUnlocked]);
+  // Unlocked once previous card is Level 1+ OR this card itself is Level 1+
+  const isRevealed = seqUnlocked || level >= 1;
+  const isFullyUnlocked = isRevealed && refUnlocked;
+
+  const portraitUrl = useBeastPortrait(beast, isRevealed);
+  const fallbackArtUrl = useMemo(
+    () => (isRevealed ? getBeastArtUrl(beast) : ''),
+    [beast, isRevealed]
+  );
+
+  useEffect(() => {
+    setImgError(false);
+  }, [beast.id, portraitUrl]);
 
   const handleMouseMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -78,8 +87,8 @@ const TiltBeastCard: React.FC<{
     setTilt({ rx: -ny * 6, ry: nx * 6 });
   };
 
-  // Mystery Silhouette State (Sequential Rule #2-#8)
-  if (!seqUnlocked) {
+  // Mystery Silhouette State ONLY while locked (Level 0 and previous card not yet owned)
+  if (!isRevealed) {
     return (
       <div className="obsidian-card rounded-2xl p-3 flex flex-col justify-between min-h-[258px] relative overflow-hidden">
         <div
@@ -107,13 +116,15 @@ const TiltBeastCard: React.FC<{
           </p>
         </div>
 
-        <div className="mt-3 py-2 px-3 rounded-xl bg-[#0A0B10] border border-white/5 text-[11px] text-[#787066] flex items-center justify-center gap-1.5">
-          <Lock className="w-3.5 h-3.5" />
+        <div className="mt-3 py-2 px-3 rounded-xl bg-[#0A0B10] border border-white/5 text-[11px] text-[#787066] flex items-center justify-center gap-1.5 whitespace-nowrap">
+          <Lock className="w-3.5 h-3.5 shrink-0" />
           <span>Ketma-ketlik qulfi</span>
         </div>
       </div>
     );
   }
+
+  const displaySrc = imgError ? fallbackArtUrl : portraitUrl || fallbackArtUrl;
 
   return (
     <div
@@ -133,35 +144,31 @@ const TiltBeastCard: React.FC<{
         onClick={onInspect}
         className="relative h-32 w-full rounded-xl overflow-hidden border border-[#D4AF37]/35 group text-left block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FCE38A]"
       >
-        {artUrl ? (
+        {displaySrc ? (
           <img
-            src={artUrl}
+            src={displaySrc}
             alt={beast.name}
             referrerPolicy="no-referrer"
-            className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 ${
-              !refUnlocked ? 'brightness-[0.38] grayscale-[45%]' : ''
-            }`}
+            onError={() => setImgError(true)}
+            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
           <div className="w-full h-full bg-[#0B0C11]" />
         )}
 
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#07080C]/85 via-transparent to-transparent" />
 
         {/* Unboxed Top-Right Order & Level Text */}
-        <div className="absolute top-2 right-2 text-[10px] font-mono-num text-[#FCE38A] bg-black/65 px-2 py-0.5 rounded-md border border-[#D4AF37]/25">
+        <div className="absolute top-2 right-2 text-[10px] font-mono-num text-[#FCE38A] bg-black/70 px-2 py-0.5 rounded-md border border-[#D4AF37]/30">
           {level > 0 ? `Daraja ${level}` : `#${beast.order}`}
         </div>
 
-        {/* Referral Lock Overlay */}
+        {/* Referral Lock Badge (does not black out creature photo) */}
         {!refUnlocked && beast.referralRequired && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/55 px-2 text-center">
-            <Users className="w-5 h-5 text-[#FCE38A] mb-1" />
-            <span className="text-[11px] font-semibold text-[#FCE38A]">
-              {beast.referralRequired} do&apos;st taklif qiling
-            </span>
-            <span className="text-[10px] font-mono-num text-[#C9C1B4]">
-              ({referralCount} / {beast.referralRequired})
+          <div className="absolute top-2 left-2 flex items-center gap-1 rounded-md bg-black/75 border border-[#D4AF37]/40 px-2 py-0.5 text-[10px] text-[#FCE38A]">
+            <Users className="w-3 h-3 shrink-0" />
+            <span className="font-mono-num">
+              {referralCount}/{beast.referralRequired}
             </span>
           </div>
         )}
@@ -179,26 +186,30 @@ const TiltBeastCard: React.FC<{
         </div>
       </button>
 
-      {/* Income Stats (Unboxed typographic metadata) */}
+      {/* Income Stats */}
       <div className="px-1 pt-2.5 space-y-1">
-        <div className="flex items-center justify-between text-[11px]">
-          <span className="text-[#9A9183]">Soatiga daromad</span>
-          <span className="font-mono-num font-semibold text-emerald-400">
-            {level > 0 ? `+${formatCompactCoins(currentIncome)}` : `+${formatCompactCoins(beast.baseIncome)}`}
+        <div className="flex items-center justify-between text-[11px] gap-1">
+          <span className="text-[#9A9183] truncate">Soatiga daromad</span>
+          <span className="font-mono-num font-semibold text-emerald-400 whitespace-nowrap">
+            {level > 0
+              ? `+${formatCompactCoins(currentIncome)}`
+              : `+${formatCompactCoins(beast.baseIncome)}`}
           </span>
         </div>
-        <div className="flex items-center justify-between text-[10px] text-[#8C8478]">
-          <span>Keyingi daraja</span>
-          <span className="font-mono-num text-[#E4BA47]">+{formatCompactCoins(incomeDelta)}/soat</span>
+        <div className="flex items-center justify-between text-[10px] text-[#8C8478] gap-1">
+          <span className="truncate">Keyingi daraja</span>
+          <span className="font-mono-num text-[#E4BA47] whitespace-nowrap">
+            +{formatCompactCoins(incomeDelta)}/soat
+          </span>
         </div>
       </div>
 
-      {/* Purchase / Upgrade Action */}
+      {/* Purchase / Upgrade Action — Strict Single-Line Compact Layout */}
       <button
         type="button"
         disabled={!isFullyUnlocked || !canAfford}
         onClick={onUpgrade}
-        className={`mt-2.5 w-full min-h-[42px] rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-center gap-1.5 transition-transform active:scale-[0.98] ${
+        className={`mt-2.5 w-full min-h-[42px] rounded-xl px-2.5 py-2 text-[11px] font-semibold whitespace-nowrap flex items-center justify-center gap-1.5 transition-transform active:scale-[0.98] ${
           !refUnlocked
             ? 'bg-[#171923] text-[#8C8478] border border-white/10 cursor-not-allowed'
             : canAfford
@@ -208,14 +219,14 @@ const TiltBeastCard: React.FC<{
       >
         {!refUnlocked ? (
           <>
-            <Lock className="w-3.5 h-3.5" />
+            <Lock className="w-3.5 h-3.5 shrink-0" />
             <span>{beast.referralRequired} do&apos;st kerak</span>
           </>
         ) : (
           <>
             <span>{level > 0 ? 'Kuchaytirish' : 'Sotib olish'}</span>
             <span className="font-mono-num">· {formatCompactCoins(cost)}</span>
-            <GoldCoinIcon size={14} />
+            <GoldCoinIcon size={13} />
           </>
         )}
       </button>
@@ -266,7 +277,7 @@ export const CardsTab: React.FC<CardsTabProps> = ({
           <button
             type="button"
             onClick={() => setShowComboHint((v) => !v)}
-            className="text-[11px] font-medium text-[#E4BA47] hover:text-[#FCE38A] px-2.5 py-1.5 rounded-lg bg-[#0A0B0F] border border-[#D4AF37]/25 min-h-[36px]"
+            className="text-[11px] font-medium text-[#E4BA47] hover:text-[#FCE38A] px-2.5 py-1.5 rounded-lg bg-[#0A0B0F] border border-[#D4AF37]/25 min-h-[36px] whitespace-nowrap"
           >
             {showComboHint ? 'Ishorani yopish' : 'Sirli ishora'}
           </button>

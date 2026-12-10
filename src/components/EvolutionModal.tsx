@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { X, Shield, CheckCircle2, Lock } from 'lucide-react';
 import { HERO_STAGES, formatCompactCoins } from '../data/gameData';
 import { HeroStage } from '../types/game';
@@ -16,7 +16,19 @@ export const EvolutionModal: React.FC<EvolutionModalProps> = ({
   currentStage,
   effectiveCoins,
 }) => {
+  const [selectedLevel, setSelectedLevel] = useState<number>(currentStage.level);
+
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedLevel(currentStage.level);
+    }
+  }, [isOpen, currentStage.level]);
+
   if (!isOpen) return null;
+
+  const previewStage =
+    HERO_STAGES.find((s) => s.level === selectedLevel) || currentStage;
+  const previewUnlocked = effectiveCoins >= previewStage.minCoins;
 
   return (
     <div
@@ -25,17 +37,17 @@ export const EvolutionModal: React.FC<EvolutionModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg max-h-[86vh] obsidian-card-active rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden"
+        className="w-full max-w-lg max-h-[90vh] obsidian-card-active rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden"
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#D4AF37]/20">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#D4AF37]/20 shrink-0">
           <div className="flex items-center gap-2.5">
-            <Shield className="w-5 h-5 text-[#FCE38A]" />
+            <Shield className="w-5 h-5 text-[#F5B041]" />
             <div>
               <h2 className="text-base font-display font-bold text-[#FCE38A]">
                 7 Bosqichli Qahramon Evolyutsiyasi
               </h2>
               <p className="text-[11px] text-[#A89F91]">
-                Har bir daraja zirh va daromad koeffitsiyentini kuchaytiradi
+                Har bir daraja qahramon ko‘rinishi va daromadni kuchaytiradi
               </p>
             </div>
           </div>
@@ -49,38 +61,100 @@ export const EvolutionModal: React.FC<EvolutionModalProps> = ({
           </button>
         </div>
 
+        {/* Selected Stage Spotlight */}
+        <div className="px-4 py-3 border-b border-[#D4AF37]/15 bg-[#0A0C12] flex items-center gap-3.5 shrink-0">
+          <div
+            className="relative w-20 h-[106px] rounded-2xl overflow-hidden shrink-0 border bg-[#0D1017]"
+            style={{
+              borderColor: `${previewStage.armorPalette.primary}bb`,
+              boxShadow: `0 0 22px ${previewStage.armorPalette.glow}38`,
+            }}
+          >
+            <img
+              src={previewStage.portraitUrl}
+              alt={previewStage.uzbekTitle}
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover object-center"
+            />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-mono-num text-[#00E5FF]">
+                Daraja {previewStage.level} / 7
+              </span>
+              {previewStage.level === currentStage.level && (
+                <span className="px-1.5 py-0.5 rounded bg-[#00E5FF]/15 border border-[#00E5FF]/45 text-[10px] font-semibold text-[#00E5FF]">
+                  Faol
+                </span>
+              )}
+            </div>
+            <div className="text-sm sm:text-base font-display font-bold text-[#FCE38A] truncate mt-0.5">
+              {previewStage.title}
+            </div>
+            <p className="text-xs text-[#C4BCB0] line-clamp-2 mt-0.5">
+              {previewStage.armorPalette.description}
+            </p>
+            <div className="flex items-center justify-between text-xs mt-2">
+              <span className="font-mono-num text-[#A89F91]">
+                {previewUnlocked ? 'Ochilgan' : `Talab: ${formatCompactCoins(previewStage.minCoins)}`}
+              </span>
+              <span className="font-mono-num font-bold text-[#FCE38A]">
+                {previewStage.bonusLabel}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* All 7 Hero Images List */}
         <div className="overflow-y-auto p-4 space-y-2.5">
           {HERO_STAGES.map((stage) => {
             const unlocked = effectiveCoins >= stage.minCoins;
             const isCurrent = stage.level === currentStage.level;
+            const isSelected = stage.level === selectedLevel;
             return (
-              <div
+              <button
                 key={stage.level}
-                className={`rounded-2xl p-3.5 border transition-colors ${
-                  isCurrent
-                    ? 'bg-[#241D0F] border-[#FCE38A]/70'
+                type="button"
+                onClick={() => setSelectedLevel(stage.level)}
+                className={`w-full text-left rounded-2xl p-3 border transition-colors ${
+                  isSelected
+                    ? 'bg-[#201A10] border-[#F5B041]/85 shadow-[0_0_20px_rgba(245,176,65,0.16)]'
                     : unlocked
-                    ? 'bg-[#11131B] border-[#D4AF37]/30'
-                    : 'bg-[#090A0E] border-white/10 opacity-75'
+                    ? 'bg-[#11131B] border-[#F5B041]/30 hover:border-[#F5B041]/55'
+                    : 'bg-[#090A0E] border-white/10 opacity-85 hover:opacity-100'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      className="w-3 h-3 rounded-full shrink-0"
-                      style={{ backgroundColor: stage.armorPalette.glow }}
-                    />
-                    <div>
-                      <div className="text-sm font-display font-bold text-[#F7E8C8]">
-                        {stage.uzbekTitle}
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className="relative w-12 h-16 rounded-xl overflow-hidden shrink-0 border bg-[#0D1017]"
+                      style={{ borderColor: `${stage.armorPalette.primary}99` }}
+                    >
+                      <img
+                        src={stage.portraitUrl}
+                        alt={stage.uzbekTitle}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover object-center"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <div className="text-sm font-display font-bold text-[#F7E8C8] truncate">
+                          {stage.uzbekTitle}
+                        </div>
+                        {isCurrent && (
+                          <span className="shrink-0 px-1.5 py-0.5 rounded bg-[#00E5FF]/15 border border-[#00E5FF]/50 text-[10px] font-semibold text-[#00E5FF]">
+                            Faol
+                          </span>
+                        )}
                       </div>
-                      <div className="text-[11px] text-[#A89F91]">
+                      <div className="text-[11px] text-[#A89F91] line-clamp-2">
                         {stage.armorPalette.description}
                       </div>
                     </div>
                   </div>
                   {unlocked ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[#00E5FF] shrink-0" />
                   ) : (
                     <Lock className="w-4 h-4 text-[#7D7569] shrink-0" />
                   )}
@@ -94,7 +168,7 @@ export const EvolutionModal: React.FC<EvolutionModalProps> = ({
                     {stage.bonusLabel}
                   </span>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>

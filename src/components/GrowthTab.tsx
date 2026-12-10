@@ -1,6 +1,6 @@
 import React from 'react';
 import { Award, Zap, BatteryCharging, Sparkles, TrendingUp } from 'lucide-react';
-import { formatCompactCoins } from '../data/gameData';
+import { BIOMES, formatCompactCoins } from '../data/gameData';
 import { GameState, HeroStage } from '../types/game';
 import {
   AirdropBreakdown,
@@ -69,9 +69,14 @@ export const GrowthTab: React.FC<GrowthTabProps> = ({
             <Award className="w-4 h-4 text-[#FCE38A]" />
             <span className="font-semibold text-[#F7E8C8]">{airdrop.tierName}</span>
           </div>
-          <span className="font-mono-num text-[#E4BA47]">
-            Qahramon koeffitsiyenti: ×{heroStage.airdropMultiplier.toFixed(2)}
-          </span>
+          <div className="flex flex-wrap items-center gap-3 font-mono-num">
+            <span className="text-emerald-400">
+              Hudud bonusi: ×{airdrop.expansionMultiplier.toFixed(2)}
+            </span>
+            <span className="text-[#E4BA47]">
+              Qahramon: ×{heroStage.airdropMultiplier.toFixed(2)}
+            </span>
+          </div>
         </div>
 
         {/* Real Formula Breakdown Grid */}
@@ -79,7 +84,7 @@ export const GrowthTab: React.FC<GrowthTabProps> = ({
           <div className="rounded-xl bg-[#0B0C11] border border-white/10 p-2.5">
             <div className="text-[10px] text-[#8C8478]">3D Biomlar</div>
             <div className="text-xs font-semibold text-[#F5EFE6] font-mono-num mt-0.5">
-              {state.unlockedBiomes.length} / 4
+              {state.unlockedBiomes.length} / {BIOMES.length}
             </div>
             <div className="text-[10px] font-mono-num text-[#D4AF37]">+{airdrop.biomePoints}</div>
           </div>
@@ -192,14 +197,14 @@ export const GrowthTab: React.FC<GrowthTabProps> = ({
               type="button"
               disabled={state.coins < multitapCost}
               onClick={onUpgradeMultitap}
-              className={`w-full min-h-[44px] rounded-xl px-4 py-2 text-xs font-semibold flex items-center justify-center gap-1.5 transition-transform active:scale-[0.98] ${
+              className={`w-full min-h-[44px] rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap flex items-center justify-center gap-1.5 transition-transform active:scale-[0.98] ${
                 state.coins >= multitapCost
                   ? 'bg-gradient-to-r from-[#C89E32] to-[#FCE38A] text-[#090A0D]'
                   : 'bg-[#171923] text-[#7D7569] border border-white/10 cursor-not-allowed'
               }`}
             >
-              <span>Kuchaytirish ·</span>
-              <span className="font-mono-num">{formatCompactCoins(multitapCost)}</span>
+              <span>Kuchaytirish</span>
+              <span className="font-mono-num">· {formatCompactCoins(multitapCost)}</span>
               <GoldCoinIcon size={14} />
             </button>
           </div>
@@ -225,14 +230,14 @@ export const GrowthTab: React.FC<GrowthTabProps> = ({
               type="button"
               disabled={state.coins < energyCost}
               onClick={onUpgradeEnergyLimit}
-              className={`w-full min-h-[44px] rounded-xl px-4 py-2 text-xs font-semibold flex items-center justify-center gap-1.5 transition-transform active:scale-[0.98] ${
+              className={`w-full min-h-[44px] rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap flex items-center justify-center gap-1.5 transition-transform active:scale-[0.98] ${
                 state.coins >= energyCost
                   ? 'bg-gradient-to-r from-[#C89E32] to-[#FCE38A] text-[#090A0D]'
                   : 'bg-[#171923] text-[#7D7569] border border-white/10 cursor-not-allowed'
               }`}
             >
-              <span>Kuchaytirish ·</span>
-              <span className="font-mono-num">{formatCompactCoins(energyCost)}</span>
+              <span>Kuchaytirish</span>
+              <span className="font-mono-num">· {formatCompactCoins(energyCost)}</span>
               <GoldCoinIcon size={14} />
             </button>
           </div>

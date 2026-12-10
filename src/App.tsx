@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Shield, Mountain, Layers, TrendingUp, Users } from 'lucide-react';
 import {
   BIOMES,
+  LAND_EXPANSION_TIERS,
   formatCompactCoins,
   getBeastUpgradeCost,
   getDailyComboTargetIds,
@@ -52,9 +53,20 @@ export default function App() {
   const [inspectedBeast, setInspectedBeast] = useState<BeastDefinition | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const energyRef = useRef(state.energy);
+
+  useEffect(() => {
+    energyRef.current = state.energy;
+  }, [state.energy]);
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
+  }, []);
+
+  useEffect(() => {
+    // Initialize Telegram Mini App SDK if running inside Telegram
+    window.Telegram?.WebApp?.ready?.();
+    window.Telegram?.WebApp?.expand?.();
   }, []);
 
   useEffect(() => {
@@ -63,7 +75,6 @@ export default function App() {
     return () => clearTimeout(t);
   }, [toastMessage]);
 
-  // Persist to localStorage whenever state updates
   useEffect(() => {
     saveGameState(state);
   }, [state]);
@@ -123,15 +134,14 @@ export default function App() {
 
   const celestialSecondsLeft = Math.max(0, Math.floor((state.celestialTimerEnd - nowMs) / 1000));
 
-  // Tap Handler
   const handleTap = useCallback((): boolean => {
-    let tapped = false;
+    if (energyRef.current < 1) return false;
+    energyRef.current = Math.max(0, energyRef.current - 1);
     setState((prev) => {
       if (prev.energy < 1) return prev;
       const power = getTapPower(prev);
       const nextCoins = prev.coins + power;
       const nextPeak = Math.max(prev.peakCoins, nextCoins);
-      tapped = true;
       return {
         ...prev,
         coins: nextCoins,
@@ -140,10 +150,9 @@ export default function App() {
         totalTaps: prev.totalTaps + 1,
       };
     });
-    return tapped;
+    return true;
   }, []);
 
-  // Unlock Biome Handler
   const handleUnlockBiome = useCallback(
     (biomeId: BiomeId) => {
       const biome = BIOMES.find((b) => b.id === biomeId);
@@ -154,6 +163,10 @@ export default function App() {
           ...prev,
           coins: prev.coins - biome.unlockCost,
           unlockedBiomes: [...prev.unlockedBiomes, biomeId],
+          biomeExpansions: {
+            ...prev.biomeExpansions,
+            [biomeId]: Math.max(1, prev.biomeExpansions?.[biomeId] || 1),
+          },
         };
       });
       showToast(`${biome.name} ochildi!`);
@@ -161,7 +174,32 @@ export default function App() {
     [showToast]
   );
 
-  // Upgrade or Buy Beast Card Handler (includes Sequential, Referral, and Daily Combo logic)
+  const handleExpandBiome = useCallback(
+    (biomeId: BiomeId) => {
+      const biome = BIOMES.find((b) => b.id === biomeId);
+      if (!biome) return;
+      let expandedToast: string | null = null;
+      setState((prev) => {
+        if (!prev.unlockedBiomes.includes(biomeId)) return prev;
+        const currentTier = prev.biomeExpansions?.[biomeId] || 1;
+        if (currentTier >= LAND_EXPANSION_TIERS.length) return prev;
+        const nextTierObj = LAND_EXPANSION_TIERS[currentTier];
+        if (!nextTierObj || prev.coins < nextTierObj.upgradeCost) return prev;
+        expandedToast = `${biome.name} ${nextTierObj.hectaresLabel} ga kengaytirildi!`;
+        return {
+          ...prev,
+          coins: prev.coins - nextTierObj.upgradeCost,
+          biomeExpansions: {
+            ...prev.biomeExpansions,
+            [biomeId]: currentTier + 1,
+          },
+        };
+      });
+      if (expandedToast) showToast(expandedToast);
+    },
+    [showToast]
+  );
+
   const handleUpgradeBeast = useCallback(
     (beast: BeastDefinition) => {
       let upgradedMsg: string | null = null;
@@ -170,13 +208,12 @@ export default function App() {
         const cost = getBeastUpgradeCost(beast, currentLvl);
         const seq = isBeastSequenceUnlocked(beast, prev.cardLevels);
         const refOk = isBeastReferralUnlocked(beast, prev.referralCount);
-        if (!seq.unlocked || !refOk || prev.coins < cost) return prev;
+        if ((!seq.unlocked && currentLvl === 0) || !refOk || prev.coins < cost) return prev;
 
         let nextCoins = prev.coins - cost;
         let nextPeak = prev.peakCoins;
         const nextCardLevels = { ...prev.cardLevels, [beast.id]: currentLvl + 1 };
 
-        // Check Daily Mystery Combo progress
         const targets = getDailyComboTargetIds(prev.dailyComboDate);
         let nextComboIds = prev.dailyComboUpgradedIds;
         let nextComboClaimed = prev.dailyComboClaimed;
@@ -198,7 +235,6 @@ export default function App() {
               : `${beast.name} Daraja ${currentLvl + 1} ga ko'tarildi!`;
         }
 
-        // Auto-unlock its biome if free or inform user
         return {
           ...prev,
           coins: nextCoins,
@@ -253,19 +289,6 @@ export default function App() {
     showToast("Energiya to'liq tiklandi!");
   }, [showToast]);
 
-  const handleSimulateInvite = useCallback(() => {
-    setState((prev) => {
-      const nextCoins = prev.coins + 25_000;
-      return {
-        ...prev,
-        coins: nextCoins,
-        peakCoins: Math.max(prev.peakCoins, nextCoins),
-        referralCount: prev.referralCount + 1,
-      };
-    });
-    showToast("+1 Do'st qo'shildi · +25,000 Alp Coin!");
-  }, [showToast]);
-
   return (
     <div className="h-[100dvh] w-full bg-[#060709] text-[#F5EFE6] flex flex-col overflow-hidden relative">
       {/* Subtle Ambient Obsidian Gold Radial Glow */}
@@ -279,7 +302,6 @@ export default function App() {
 
       {/* TOP HEADER (Always Visible, Compact 56px height) */}
       <header className="relative z-30 h-14 shrink-0 border-b border-[#D4AF37]/20 bg-[#08090D]/95 px-3 sm:px-5 flex items-center justify-between gap-3">
-        {/* Left: Clickable Hero Rank Progress Bar */}
         <button
           type="button"
           onClick={() => setIsEvolutionOpen(true)}
@@ -295,13 +317,12 @@ export default function App() {
               className="h-full rounded-full transition-[width] duration-300"
               style={{
                 width: `${rankProgressPct}%`,
-                background: 'linear-gradient(90deg, #9A7B2C, #FCE38A)',
+                background: 'linear-gradient(90deg, #F5B041, #00E5FF)',
               }}
             />
           </div>
         </button>
 
-        {/* Center: Large Glowing Gold Coin Balance */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <GoldCoinIcon size={26} />
           <span className="text-lg sm:text-2xl font-mono-num font-bold text-gold-gradient drop-shadow-[0_0_16px_rgba(212,175,55,0.35)]">
@@ -309,7 +330,6 @@ export default function App() {
           </span>
         </div>
 
-        {/* Right: Live Passive Income Indicator */}
         <div className="text-right shrink-0">
           <div className="text-[10px] text-[#A89F91] leading-tight hidden sm:block">
             Soatiga daromad
@@ -329,6 +349,7 @@ export default function App() {
             energy={state.energy}
             maxEnergy={maxEnergy}
             tapPower={tapPower}
+            totalTaps={state.totalTaps}
             passiveIncomePerHour={passiveIncomePerHour}
             ecoHarmonyActive={ecoHarmony.isActive}
             onTap={handleTap}
@@ -340,9 +361,11 @@ export default function App() {
           <SanctuaryTab
             coins={state.coins}
             unlockedBiomes={state.unlockedBiomes}
+            biomeExpansions={state.biomeExpansions}
             cardLevels={state.cardLevels}
             ecoHarmony={ecoHarmony}
             onUnlockBiome={handleUnlockBiome}
+            onExpandBiome={handleExpandBiome}
             onInspectBeast={(b) => setInspectedBeast(b)}
           />
         )}
@@ -374,13 +397,9 @@ export default function App() {
         )}
 
         {activeTab === 'dostlar' && (
-          <FriendsTab
-            referralCount={state.referralCount}
-            onSimulateInvite={handleSimulateInvite}
-          />
+          <FriendsTab userId={state.userId} referralCount={state.referralCount} />
         )}
 
-        {/* Toast Feedback Banner */}
         {toastMessage && (
           <div className="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl obsidian-card-active text-xs font-semibold text-[#FCE38A] whitespace-nowrap shadow-xl">
             {toastMessage}
@@ -388,7 +407,7 @@ export default function App() {
         )}
       </main>
 
-      {/* BOTTOM NAVIGATION (5 Uzbek Tabs, Compact 58px height) */}
+      {/* BOTTOM NAVIGATION */}
       <nav
         aria-label="Asosiy navigatsiya"
         className="relative z-30 h-[58px] shrink-0 border-t border-[#D4AF37]/20 bg-[#08090D]/95 px-1 sm:px-4 grid grid-cols-5 items-center"

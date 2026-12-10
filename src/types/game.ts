@@ -15,6 +15,9 @@ export interface HeroStage {
   tapBonusMultiplier: number;
   incomeBonusMultiplier: number;
   airdropMultiplier: number;
+  portraitUrl: string;
+  visorTint: string;
+  armorOverlayClass: string;
   armorPalette: {
     primary: string;
     glow: string;
@@ -31,7 +34,20 @@ export interface BiomeDefinition {
   roleFocus: string;
   description: string;
   accentHex: string;
+  aerialImageUrl: string;
   center: [number, number, number];
+  mapPos: { x: number; y: number }; // percentage (0-100) on 2.5D satellite world map
+}
+
+export interface LandExpansionTier {
+  tier: number;
+  name: string;
+  hectaresLabel: string;
+  hectaresValue: number;
+  upgradeCost: number;
+  maxAnimals: number;
+  roamRadiusScale: number;
+  airdropBonusMultiplier: number;
 }
 
 export interface BeastDefinition {
@@ -46,7 +62,42 @@ export interface BeastDefinition {
   baseIncome: number; // coins per hour at level 1
   referralRequired?: number;
   imageUrl?: string; // Set for generated photorealistic assets
+  wikiTitle?: string; // Wikipedia / Wikimedia title for live wildlife imagery
+  photoPrompt?: string; // Photorealistic wildlife/fantasy render prompt for dynamic fallback
   palette: [string, string, string];
+  sceneMood:
+    | 'snow_peak'
+    | 'winter_forest'
+    | 'savannah'
+    | 'misty_jungle'
+    | 'mossy_branch'
+    | 'arctic_aurora'
+    | 'deep_ocean'
+    | 'rainforest'
+    | 'ice_blizzard'
+    | 'ice_canyon'
+    | 'tropical_isle'
+    | 'ancient_forest'
+    | 'tundra_snow'
+    | 'abyss_ocean'
+    | 'valley_meadow'
+    | 'golden_mist'
+    | 'volcano_jungle'
+    | 'lava_peak'
+    | 'prehistoric_river'
+    | 'misty_canopy'
+    | 'dark_ferns'
+    | 'lava_cliffs'
+    | 'rocky_canyon'
+    | 'dorsal_glow'
+    | 'solar_flames'
+    | 'cosmic_nebula'
+    | 'astral_blue'
+    | 'celestial_gold'
+    | 'thunder_storm'
+    | 'crystal_ice'
+    | 'solar_corona'
+    | 'crescent_moon';
   silhouetteType:
     | 'bigcat'
     | 'rhino'
@@ -96,6 +147,7 @@ export interface FloatingTapNumber {
 }
 
 export interface GameState {
+  userId: string;
   coins: number;
   peakCoins: number;
   energy: number;
@@ -105,8 +157,10 @@ export interface GameState {
   lastRefillResetDate: string;
   lastEnergyTick: number;
   unlockedBiomes: BiomeId[];
+  biomeExpansions: Record<BiomeId, number>;
   cardLevels: Record<string, number>;
   referralCount: number;
+  verifiedReferralIds: string[];
   dailyComboUpgradedIds: string[];
   dailyComboDate: string;
   dailyComboClaimed: boolean;

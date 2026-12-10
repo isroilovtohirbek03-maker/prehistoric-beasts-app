@@ -110,9 +110,96 @@
   animation: scanSweep 4.2s ease-in-out infinite;
 }
 
+@keyframes emberFloat {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.75);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(-130px) translateX(var(--ember-drift, 10px)) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.hero-ember {
+  animation: emberFloat var(--ember-dur, 4s) ease-out infinite;
+}
+
+@keyframes astrolabeSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.astrolabe-cw {
+  animation: astrolabeSpin 24s linear infinite;
+}
+
+.astrolabe-ccw {
+  animation: astrolabeSpin 18s linear infinite reverse;
+}
+
+@keyframes lightningAuraPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.99);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.03);
+  }
+}
+
+.sovereign-aura {
+  animation: lightningAuraPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes riverFlow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -92;
+  }
+}
+
+.animate-river-flow {
+  animation: riverFlow 2.8s linear infinite;
+}
+
+@keyframes cloudDrift {
+  0%,
+  100% {
+    transform: translate3d(-18px, -6px, 0);
+  }
+  50% {
+    transform: translate3d(22px, 10px, 0);
+  }
+}
+
+.animate-cloud-drift {
+  animation: cloudDrift 18s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .visor-scan-line,
-  .animate-float-up {
+  .animate-float-up,
+  .hero-ember,
+  .astrolabe-cw,
+  .astrolabe-ccw,
+  .sovereign-aura,
+  .animate-river-flow,
+  .animate-cloud-drift {
     animation: none;
   }
 }
